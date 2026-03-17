@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abandoned Factory - Warhammer 40K Inspired</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+        }
+
+        .scene-container {
+            position: relative;
+            width: 1200px;
+            height: 700px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            border: 4px solid #8b0000;
+            box-shadow:
+                0 0 30px rgba(139, 0, 0, 0.5),
+                inset 0 0 100px rgba(0, 0, 0, 0.8);
+            overflow: hidden;
+        }
+
+        /* Background layers */
+        .bg-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Flickering lights */
+        .light {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ff6b00 0%, transparent 70%);
+            border-radius: 50%;
+            animation: flicker 3s infinite;
+        }
+
+        .light-1 { top: 50px; left: 200px; animation-delay: 0s; }
+        .light-2 { top: 80px; left: 600px; animation-delay: 1s; }
+        .light-3 { top: 60px; left: 1000px; animation-delay: 2s; }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 0.8; filter: blur(10px); }
+            10% { opacity: 0.2; filter: blur(8px); }
+            20% { opacity: 0.9; filter: blur(12px); }
+            30% { opacity: 0.3; filter: blur(8px); }
+            40%, 90% { opacity: 0.7; filter: blur(10px); }
+        }
+
+        /* Factory machinery */
+        .machinery {
+            position: absolute;
+            opacity: 0.6;
+        }
+
+        .gear {
+            position: absolute;
+            border: 8px solid #2c3e50;
+            border-radius: 50%;
+            animation: rotate 10s linear infinite;
+        }
+
+        .gear-1 {
+            top: 100px;
+            right: 150px;
+            width: 120px;
+            height: 120px;
+        }
+
+        .gear-2 {
+            top: 350px;
+            left: 100px;
+            width: 80px;
+            height: 80px;
+            animation-direction: reverse;
+            animation-duration: 7s;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Pipes and structures */
+        .pipe {
+            position: absolute;
+            background: linear-gradient(90deg, #34495e 0%, #2c3e50 50%, #1a252f 100%);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .pipe-1 {
+            top: 150px;
+            left: 0;
+            width: 400px;
+            height: 30px;
+        }
+
+        .pipe-2 {
+            top: 0;
+            right: 200px;
+            width: 25px;
+            height: 300px;
+        }
+
+        /* Steam/smoke effect */
+        .steam {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(200, 200, 200, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: steam-rise 4s ease-out infinite;
+        }
+
+        .steam-1 {
+            bottom: 200px;
+            left: 300px;
+            animation-delay: 0s;
+        }
+
+        .steam-2 {
+            bottom: 150px;
+            right: 400px;
+            animation-delay: 2s;
+        }
+
+        @keyframes steam-rise {
+            0% {
+                transform: translateY(0) scale(0.5);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-200px) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Ground */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(180deg, transparent 0%, #1a1a1a 20%, #0d0d0d 100%);
+            border-top: 3px solid #2c3e50;
+        }
+
+        /* Soldier */
+        .soldier {
+            position: absolute;
+            bottom: 150px;
+            left: 400px;
+            width: 120px;
+            height: 200px;
+            animation: walk 2s ease-in-out infinite;
+        }
+
+        @keyframes walk {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Soldier body parts using SVG-like divs */
+        .soldier-head {
+            position: absolute;
+            top: 10px;
+            left: 35px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #8b0000 0%, #5c0000 100%);
+            border-radius: 5px;
+            border: 2px solid #4a0000;
+        }
+
+        .soldier-visor {
+            position: absolute;
+            top: 20px;
+            left: 10px;
+            width: 30px;
+            height: 15px;
+            background: linear-gradient(90deg, #00ff00 0%, #00aa00 100%);
+            box-shadow: 0 0 10px #00ff00;
+            animation: visor-scan 3s ease-in-out infinite;
+        }
+
+        @keyframes visor-scan {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .soldier-torso {
+            position: absolute;
+            top: 65px;
+            left: 25px;
+            width: 70px;
+            height: 80px;
+            background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+            border: 3px solid #34495e;
+            border-radius: 8px;
+        }
+
+        .armor-plate {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 40px;
+            height: 30px;
+            background: linear-gradient(135deg, #8b0000 0%, #5c0000 100%);
+            border: 2px solid #4a0000;
+            border-radius: 3px;
+        }
+
+        .shoulder {
+            position: absolute;
+            top: 60px;
+            width: 35px;
+            height: 30px;
+            background: linear-gradient(135deg, #8b0000 0%, #5c0000 100%);
+            border: 2px solid #4a0000;
+            border-radius: 5px;
+        }
+
+        .shoulder-left { left: 5px; }
+        .shoulder-right { right: 5px; }
+
+        .arm {
+            position: absolute;
+            top: 90px;
+            width: 20px;
+            height: 60px;
+            background: linear-gradient(180deg, #34495e 0%, #2c3e50 100%);
+            border: 2px solid #1a252f;
+        }
+
+        .arm-left {
+            left: 15px;
+            animation: arm-swing-left 2s ease-in-out infinite;
+        }
+
+        .arm-right {
+            right: 15px;
+            animation: arm-swing-right 2s ease-in-out infinite;
+        }
+
+        @keyframes arm-swing-left {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        @keyframes arm-swing-right {
+            0%, 100% { transform: rotate(5deg); }
+            50% { transform: rotate(-5deg); }
+        }
+
+        /* Gun */
+        .gun {
+            position: absolute;
+            top: 100px;
+            right: 5px;
+            width: 60px;
+            height: 25px;
+            background: linear-gradient(90deg, #1a252f 0%, #34495e 50%, #1a252f 100%);
+            border: 2px solid #8b0000;
+            border-radius: 3px;
+            animation: gun-sway 2s ease-in-out infinite;
+        }
+
+        @keyframes gun-sway {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+
+        .gun-barrel {
+            position: absolute;
+            top: 8px;
+            right: -25px;
+            width: 30px;
+            height: 8px;
+            background: linear-gradient(90deg, #34495e 0%, #1a252f 100%);
+            border: 1px solid #8b0000;
+        }
+
+        .gun-detail {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            width: 15px;
+            height: 15px;
+            background: #8b0000;
+            border: 1px solid #4a0000;
+        }
+
+        .legs {
+            position: absolute;
+            top: 150px;
+            width: 25px;
+            height: 60px;
+            background: linear-gradient(180deg, #2c3e50 0%, #1a252f 100%);
+            border: 2px solid #34495e;
+        }
+
+        .leg-left {
+            left: 30px;
+            animation: leg-walk-left 2s ease-in-out infinite;
+        }
+
+        .leg-right {
+            right: 30px;
+            animation: leg-walk-right 2s ease-in-out infinite;
+        }
+
+        @keyframes leg-walk-left {
+            0%, 100% { transform: rotate(5deg); }
+            50% { transform: rotate(-5deg); }
+        }
+
+        @keyframes leg-walk-right {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* Drone */
+        .drone {
+            position: absolute;
+            bottom: 280px;
+            left: 300px;
+            width: 60px;
+            height: 40px;
+            animation: drone-hover 3s ease-in-out infinite;
+        }
+
+        @keyframes drone-hover {
+            0%, 100% {
+                transform: translateY(0px) translateX(0px);
+            }
+            25% {
+                transform: translateY(-10px) translateX(5px);
+            }
+            50% {
+                transform: translateY(0px) translateX(10px);
+            }
+            75% {
+                transform: translateY(-10px) translateX(5px);
+            }
+        }
+
+        .drone-body {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 30px;
+            height: 20px;
+            background: linear-gradient(135deg, #34495e 0%, #1a252f 100%);
+            border: 2px solid #8b0000;
+            border-radius: 5px;
+        }
+
+        .drone-eye {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #ff0000 0%, #8b0000 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff0000;
+            animation: drone-scan 2s ease-in-out infinite;
+        }
+
+        @keyframes drone-scan {
+            0%, 100% { box-shadow: 0 0 10px #ff0000; }
+            50% { box-shadow: 0 0 20px #ff0000, 0 0 30px #ff0000; }
+        }
+
+        .propeller {
+            position: absolute;
+            width: 25px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent 0%, #34495e 50%, transparent 100%);
+            animation: propeller-spin 0.3s linear infinite;
+        }
+
+        .propeller-1 { top: 0; left: -5px; }
+        .propeller-2 { top: 0; right: -5px; }
+
+        @keyframes propeller-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .drone-scanner {
+            position: absolute;
+            top: 30px;
+            left: 20px;
+            width: 2px;
+            height: 100px;
+            background: linear-gradient(180deg, rgba(255, 0, 0, 0.6) 0%, transparent 100%);
+            animation: scanner-sweep 2s ease-in-out infinite;
+        }
+
+        @keyframes scanner-sweep {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Title */
+        .title {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #8b0000;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow:
+                0 0 10px #ff0000,
+                0 0 20px #ff0000,
+                2px 2px 0 #000;
+            letter-spacing: 3px;
+            animation: title-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes title-glow {
+            0%, 100% {
+                text-shadow:
+                    0 0 10px #ff0000,
+                    0 0 20px #ff0000,
+                    2px 2px 0 #000;
+            }
+            50% {
+                text-shadow:
+                    0 0 20px #ff0000,
+                    0 0 40px #ff0000,
+                    0 0 60px #ff0000,
+                    2px 2px 0 #000;
+            }
+        }
+
+        /* Ambient particles */
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(139, 0, 0, 0.5);
+            border-radius: 50%;
+            animation: particle-float 6s linear infinite;
+        }
+
+        .particle-1 { top: 200px; left: 150px; animation-delay: 0s; }
+        .particle-2 { top: 300px; left: 500px; animation-delay: 2s; }
+        .particle-3 { top: 250px; left: 800px; animation-delay: 4s; }
+        .particle-4 { top: 180px; left: 1000px; animation-delay: 1s; }
+
+        @keyframes particle-float {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-400px) translateX(50px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scene-container">
+        <!-- Title -->
+        <div class="title">SECTOR 7-G: ABANDONED FORGE</div>
+
+        <!-- Background elements -->
+        <div class="bg-layer">
+            <!-- Flickering lights -->
+            <div class="light light-1"></div>
+            <div class="light light-2"></div>
+            <div class="light light-3"></div>
+
+            <!-- Machinery -->
+            <div class="gear gear-1"></div>
+            <div class="gear gear-2"></div>
+
+            <!-- Pipes -->
+            <div class="pipe pipe-1"></div>
+            <div class="pipe pipe-2"></div>
+
+            <!-- Steam -->
+            <div class="steam steam-1"></div>
+            <div class="steam steam-2"></div>
+
+            <!-- Ambient particles -->
+            <div class="particle particle-1"></div>
+            <div class="particle particle-2"></div>
+            <div class="particle particle-3"></div>
+            <div class="particle particle-4"></div>
+        </div>
+
+        <!-- Soldier -->
+        <div class="soldier">
+            <div class="soldier-head">
+                <div class="soldier-visor"></div>
+            </div>
+            <div class="shoulder shoulder-left"></div>
+            <div class="shoulder shoulder-right"></div>
+            <div class="soldier-torso">
+                <div class="armor-plate"></div>
+            </div>
+            <div class="arm arm-left"></div>
+            <div class="arm arm-right"></div>
+            <div class="gun">
+                <div class="gun-barrel"></div>
+                <div class="gun-detail"></div>
+            </div>
+            <div class="legs leg-left"></div>
+            <div class="legs leg-right"></div>
+        </div>
+
+        <!-- Drone -->
+        <div class="drone">
+            <div class="propeller propeller-1"></div>
+            <div class="propeller propeller-2"></div>
+            <div class="drone-body">
+                <div class="drone-eye"></div>
+            </div>
+            <div class="drone-scanner"></div>
+        </div>
+
+        <!-- Ground -->
+        <div class="ground"></div>
+    </div>
+</body>
+</html>

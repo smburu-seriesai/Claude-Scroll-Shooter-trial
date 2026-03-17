@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dogs Toasting - Animated Pixel Art</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #2a1810;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        .pixel-art {
+            display: inline-block;
+            background: #3d2517;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .canvas {
+            display: grid;
+            grid-template-columns: repeat(50, 8px);
+            grid-template-rows: repeat(40, 8px);
+            gap: 0;
+            margin-bottom: 20px;
+        }
+
+        .pixel {
+            width: 8px;
+            height: 8px;
+            transition: background-color 0.1s ease;
+        }
+
+        .title {
+            color: #f4d03f;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 3px 3px 0 #c0392b;
+            margin-top: 20px;
+            letter-spacing: 2px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                text-shadow: 3px 3px 0 #c0392b, 0 0 10px #f4d03f;
+            }
+            50% {
+                text-shadow: 3px 3px 0 #c0392b, 0 0 20px #f4d03f, 0 0 30px #f4d03f;
+            }
+        }
+
+        /* Color palette */
+        .bg { background: #8b4513; }
+        .wall { background: #654321; }
+        .floor { background: #4a2511; }
+        .frame { background: #d4af37; }
+        .paint { background: #2c1810; }
+
+        .dog1 { background: #8b7355; }
+        .dog2 { background: #c19a6b; }
+        .dog-dark { background: #5d4a3a; }
+        .nose { background: #2c1810; }
+        .eye { background: #1a1a1a; }
+        .eye-closed { background: #5d4a3a; }
+
+        .tux { background: #1a1a1a; }
+        .shirt { background: #ffffff; }
+        .bowtie { background: #c0392b; }
+
+        .glass { background: rgba(200, 220, 255, 0.3); }
+        .glass-edge { background: #a0c0ff; }
+        .wine { background: #722f37; }
+        .stem { background: #c0c0c0; }
+
+        .table { background: #3d2517; }
+        .chandelier { background: #f4d03f; }
+        .light { background: #fff8dc; }
+
+        .sparkle1 { background: #ffffff; }
+        .sparkle2 { background: #f4d03f; }
+        .sparkle3 { background: #ffd700; }
+
+        .empty { background: transparent; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="pixel-art">
+            <div class="canvas" id="canvas"></div>
+            <div class="title">🐕 CHEERS TO THE WEEKEND! 🍷</div>
+        </div>
+    </div>
+
+    <script>
+        const width = 50;
+        const height = 40;
+        let frame = 0;
+        let pixelElements = [];
+
+        // Create initial pixel art array
+        let art = Array(height).fill().map(() => Array(width).fill('bg'));
+
+        // Helper function to draw rectangles
+        function rect(x, y, w, h, color) {
+            for(let i = 0; i < h; i++) {
+                for(let j = 0; j < w; j++) {
+                    if(y+i < height && x+j < width) {
+                        art[y+i][x+j] = color;
+                    }
+                }
+            }
+        }
+
+        // Helper to set pixel
+        function pixel(x, y, color) {
+            if(y < height && x < width && y >= 0 && x >= 0) {
+                art[y][x] = color;
+            }
+        }
+
+        function drawStaticElements() {
+            // Background - fancy parlor
+            rect(0, 0, 50, 40, 'wall');
+            rect(0, 30, 50, 10, 'floor');
+
+            // Chandelier base
+            rect(23, 2, 4, 1, 'chandelier');
+
+            // Picture frames on wall
+            rect(5, 8, 6, 5, 'frame');
+            rect(6, 9, 4, 3, 'paint');
+            rect(39, 8, 6, 5, 'frame');
+            rect(40, 9, 4, 3, 'paint');
+
+            // Table
+            rect(8, 28, 34, 2, 'table');
+        }
+
+        function drawDog(x, y, dogColor, armOffset, glassY, eyeOpen) {
+            // Head
+            rect(x, y, 6, 6, dogColor);
+            rect(x-1, y+1, 2, 3, dogColor); // left ear
+            rect(x+6, y+1, 2, 3, dogColor); // right ear
+
+            // Eyes
+            if(eyeOpen) {
+                pixel(x+2, y+2, 'eye');
+                pixel(x+4, y+2, 'eye');
+            } else {
+                pixel(x+2, y+2, 'eye-closed');
+                pixel(x+4, y+2, 'eye-closed');
+            }
+
+            // Snout
+            rect(x+2, y+4, 3, 2, 'dog-dark');
+            pixel(x+3, y+5, 'nose');
+
+            // Body with tuxedo
+            rect(x, y+6, 6, 6, 'tux');
+            rect(x+2, y+7, 2, 4, 'shirt'); // white shirt
+            pixel(x+3, y+7, 'bowtie');
+            pixel(x+2, y+8, 'bowtie');
+            pixel(x+4, y+8, 'bowtie');
+
+            // Arms with offset for animation
+            rect(x-1, y+8+armOffset, 1, 3, 'tux');
+            rect(x+6, y+8+armOffset, 1, 3, 'tux');
+        }
+
+        function drawGlass(x, y, wineLevel) {
+            // Glass rim
+            rect(x, y, 2, 1, 'glass-edge');
+            // Glass body
+            rect(x, y+1, 2, 3, 'glass');
+            // Wine
+            for(let i = 0; i < wineLevel; i++) {
+                pixel(x+1, y+2+i, 'wine');
+            }
+            // Stem
+            pixel(x+1, y+4, 'stem');
+            pixel(x+1, y+5, 'stem');
+        }
+
+        function drawSparkles(frame) {
+            const sparklePositions = [
+                {x: 24, y: 20},
+                {x: 26, y: 22},
+                {x: 23, y: 24},
+                {x: 27, y: 25},
+                {x: 22, y: 21},
+                {x: 28, y: 23}
+            ];
+
+            sparklePositions.forEach((pos, i) => {
+                const offset = (frame + i * 3) % 9;
+                let sparkleColor = 'wall';
+
+                if(offset === 0 || offset === 1) {
+                    sparkleColor = 'sparkle1';
+                } else if(offset === 2) {
+                    sparkleColor = 'sparkle2';
+                } else if(offset === 3) {
+                    sparkleColor = 'sparkle3';
+                }
+
+                pixel(pos.x, pos.y, sparkleColor);
+            });
+        }
+
+        function drawChandelierLights(frame) {
+            const lightPhase = Math.floor(frame / 5) % 3;
+
+            if(lightPhase === 0) {
+                pixel(22, 3, 'light');
+                pixel(24, 3, 'chandelier');
+                pixel(26, 3, 'light');
+            } else if(lightPhase === 1) {
+                pixel(22, 3, 'chandelier');
+                pixel(24, 3, 'light');
+                pixel(26, 3, 'chandelier');
+            } else {
+                pixel(22, 3, 'light');
+                pixel(24, 3, 'light');
+                pixel(26, 3, 'light');
+            }
+
+            pixel(21, 4, 'chandelier');
+            pixel(25, 4, 'chandelier');
+            pixel(28, 4, 'chandelier');
+        }
+
+        function animate() {
+            // Clear canvas
+            art = Array(height).fill().map(() => Array(width).fill('bg'));
+
+            // Draw static elements
+            drawStaticElements();
+
+            // Animation parameters
+            const cycle = 60; // frames per complete cycle
+            const phase = frame % cycle;
+
+            // Calculate arm position (raise and lower)
+            let armOffset = 0;
+            let glassY = 22;
+            let wineLevel = 2;
+
+            if(phase < 15) {
+                // Raising glasses
+                armOffset = -Math.floor(phase / 3);
+                glassY = 22 - Math.floor(phase / 3);
+            } else if(phase < 30) {
+                // Glasses up, clinking
+                armOffset = -5;
+                glassY = 17;
+                wineLevel = (phase % 4 < 2) ? 2 : 1; // Wine splashing
+            } else if(phase < 45) {
+                // Lowering glasses
+                const lowerPhase = phase - 30;
+                armOffset = -5 + Math.floor(lowerPhase / 3);
+                glassY = 17 + Math.floor(lowerPhase / 3);
+            } else {
+                // Glasses down, pause
+                armOffset = 0;
+                glassY = 22;
+            }
+
+            // Eye blinking
+            const eyeOpen = !(phase === 55 || phase === 56);
+
+            // Draw dogs
+            drawDog(10, 15, 'dog1', armOffset, glassY, eyeOpen);
+            drawDog(34, 15, 'dog2', armOffset, glassY, eyeOpen);
+
+            // Draw glasses
+            drawGlass(7, glassY, wineLevel);
+            drawGlass(41, glassY, wineLevel);
+
+            // Draw animated sparkles (especially prominent when clinking)
+            if(phase >= 15 && phase < 30) {
+                drawSparkles(frame * 2); // Faster sparkles during clink
+            } else {
+                drawSparkles(frame);
+            }
+
+            // Draw chandelier lights
+            drawChandelierLights(frame);
+
+            // Update DOM
+            updateCanvas();
+
+            frame++;
+        }
+
+        function updateCanvas() {
+            let index = 0;
+            art.forEach(row => {
+                row.forEach(color => {
+                    if(pixelElements[index]) {
+                        pixelElements[index].className = `pixel ${color}`;
+                    }
+                    index++;
+                });
+            });
+        }
+
+        // Initialize canvas
+        const canvas = document.getElementById('canvas');
+        for(let i = 0; i < height * width; i++) {
+            const div = document.createElement('div');
+            div.className = 'pixel bg';
+            canvas.appendChild(div);
+            pixelElements.push(div);
+        }
+
+        // Start animation
+        animate();
+        setInterval(animate, 100); // Update every 100ms (10 fps)
+    </script>
+</body>
+</html>
